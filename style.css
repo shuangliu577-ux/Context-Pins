@@ -1,0 +1,289 @@
+/* ==========================================================================
+   💎 旗舰级右侧零贴边自适应智能滑入手册 (Edge-Docking Glassmorphic UI) 
+   ========================================================================== */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.45);            
+  --glass-bg-hover: rgba(255, 255, 255, 0.8);     
+  --glass-border: rgba(255, 255, 255, 0.6);        
+  --glass-text-main: #0f172a;                      
+  --glass-text-muted: #64748b;                     
+  --glass-blur: 24px;                              
+  --glass-shadow: -10px 0 48px -12px rgba(15, 23, 42, 0.15); 
+  
+  --card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
+  --card-border: rgba(255, 255, 255, 0.4);
+  --card-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.04);
+  --accent-color: linear-gradient(180deg, #2f80ed, #00d2ff); 
+  --accent-glow: rgba(47, 128, 237, 0.35);         
+  --delete-btn-hover: rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: rgba(13, 13, 16, 0.7);             
+    --glass-bg-hover: rgba(255, 255, 255, 0.06);    
+    --glass-border: rgba(255, 255, 255, 0.07);      
+    --glass-text-main: #f8fafc;                     
+    --glass-text-muted: #8a99ad;                    
+    --glass-blur: 30px;                             
+    --glass-shadow: -15px 0 64px -16px rgba(0, 0, 0, 0.7); 
+    
+    --card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    --card-border: rgba(255, 255, 255, 0.04);
+    --card-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.3);
+    --accent-color: linear-gradient(180deg, #00f2fe, #4facfe); 
+    --accent-glow: rgba(0, 242, 254, 0.5);          
+    --delete-btn-hover: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* ==========================================
+   3. 📐 侧边栏主体：🚀 重构为“零贴边”靠右布局
+   ========================================== */
+#ai-pin-sidebar.glass-panel {
+  position: fixed;
+  top: 0;       /* 🚀 顶格贴边 */
+  right: 0;     /* 🚀 直接焊死在最右侧边缘，不留空隙 */
+  width: 320px; /* 略微拓宽，提升长文本阅读舒适度 */
+  height: 100vh;/* 🚀 纵向 100% 铺满全屏，极致的舱门一体化质感 */
+  z-index: 999999;
+  
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  
+  /* 🚀 高级美学改动：右侧贴壁不需要圆角，只有左上和左下保持 24px 大圆角，视觉极其克制 */
+  border: 1px solid var(--glass-border);
+  border-right: none; 
+  border-radius: 24px 0 0 24px; 
+  box-shadow: var(--glass-shadow);
+  
+  display: flex;
+  flex-direction: column;
+  overflow: visible; 
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  
+  /* 平滑滑动动画 */
+  transition: transform 0.38s cubic-bezier(0.25, 1, 0.5, 1), background 0.3s, border 0.3s;
+}
+
+/* 🚀 【折叠类名升级】：贴边隐藏时，直接 100% 甩出屏幕右侧 */
+#ai-pin-sidebar.glass-panel.collapsed {
+  transform: translateX(100%); 
+}
+
+/* 💊 胶囊感应把手位置微调：完美避开最右侧滚动条敏感区 */
+#sidebar-toggle-handle {
+  position: absolute;
+  left: -36px; 
+  top: 60px; /* 略微下移，避开浏览器右上角的常用按钮 */
+  width: 36px;
+  height: 85px; 
+  
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-right: none; 
+  border-radius: 14px 0 0 14px; 
+  box-shadow: -6px 4px 16px rgba(0, 0, 0, 0.15);
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--glass-text-muted);
+  transition: all 0.2s ease;
+}
+
+#ai-pin-sidebar:not(.collapsed) #sidebar-toggle-handle {
+  opacity: 0.1;
+}
+#ai-pin-sidebar.collapsed #sidebar-toggle-handle:hover {
+  color: var(--glass-text-main);
+  background: var(--glass-bg-hover);
+  left: -40px; 
+  width: 40px;
+}
+
+#sidebar-toggle-handle span {
+  font-size: 10px;
+  font-weight: 700;
+  writing-mode: vertical-lr; 
+  letter-spacing: 2px;
+}
+
+/* ==========================================
+   4. 🛠️ 【核心杀招】：为面板右侧强行开辟 12px 滚动条专属“停机坪”
+   ========================================== */
+.sidebar-header, .glass-tips, #pins-container {
+  margin-right: 12px; /* 👈 核心留白！右侧留出 12px 空隙，把浏览器的原生拖拽滚动条完美暴露出来，绝不阻挡鼠标！ */
+}
+
+/* 内部组建样式细化 */
+.sidebar-header {
+  padding: 24px 20px 16px 20px; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.brand-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.brand-title-main {
+  font-size: 15px;
+  font-weight: 700; 
+  color: var(--glass-text-main);
+  letter-spacing: -0.3px;
+}
+
+.brand-title-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--glass-text-muted);
+  opacity: 0.7;
+}
+
+.glass-btn-secondary {
+  background: rgba(128, 128, 128, 0.06);
+  color: var(--glass-text-muted);
+  border: 1px solid var(--glass-border);
+  padding: 5px 14px;
+  border-radius: 20px; 
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.glass-btn-secondary:hover {
+  background: var(--glass-text-main);
+  color: var(--glass-bg); 
+  border-color: var(--glass-text-main);
+}
+
+#pins-container {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px; 
+}
+
+#pins-container::-webkit-scrollbar { width: 3px; }
+#pins-container::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.15);
+  border-radius: 10px;
+}
+
+/* 归档文本卡片 */
+.glass-card {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 14px 38px 14px 16px; 
+  cursor: pointer;
+  box-shadow: var(--card-shadow);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card .card-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3.5px;
+  background: var(--accent-color);
+  opacity: 0.4;
+  transition: all 0.3s ease;
+}
+
+.glass-card .card-text {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--glass-text-main);
+  font-weight: 500;
+  padding-left: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.glass-card-delete {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--glass-text-muted);
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0; 
+  transition: all 0.2s ease;
+}
+
+.glass-card:hover .glass-card-delete { opacity: 0.6; }
+.glass-card-delete:hover {
+  opacity: 1 !important;
+  background: var(--delete-btn-hover);
+  color: #ef4444 !important; 
+}
+
+.glass-card:hover {
+  background: var(--glass-bg-hover);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px) translateX(1px);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08), 0 0 16px 0 var(--accent-glow); 
+}
+.glass-card:hover .card-accent { opacity: 1; width: 4.5px; }
+
+/* 药丸型悬浮按钮 */
+.glass-float-btn {
+  position: absolute;
+  z-index: 9999999;
+  opacity: 0;
+  transform: translateY(6px) scale(0.93);
+  pointer-events: none;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 30px !important;
+  padding: 7px 16px !important;
+  color: var(--glass-text-main) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  box-shadow: var(--glass-shadow) !important;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.glass-float-btn.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.glass-float-btn:hover {
+  background: var(--glass-text-main) !important;
+  color: var(--glass-bg) !important;
+  transform: translateY(-1px) scale(1.02) !important;
+}

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Context Pins - 智能对话检索助手",
+  "version": "1.0.0",
+  "description": "为 ChatGPT 对话提供商业级的划词捕获、多会话隔离及本地持久化存储的精准像素级上下文追踪工具。",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "style.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
